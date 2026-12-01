@@ -1,0 +1,36 @@
+name: Build APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descompactar projeto
+        run: |
+          ls -la
+          FILE=$(ls *.gz | head -n 1)
+          mkdir -p extracted
+          tar -xzf "$FILE" -C extracted
+          find extracted -maxdepth 3 -type f -name "pubspec.yaml"
+      - name: Achar pasta do projeto
+        run: |
+          PROJECT_DIR=$(dirname $(find extracted -name "pubspec.yaml" | head -n 1))
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          ls -la $PROJECT_DIR
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+      - name: Build APK
+        run: |
+          cd $PROJECT_DIR
+          flutter pub get
+          flutter build apk --release
+      - name: Enviar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tela-Vip-APK
+          path: ${{ env.PROJECT_DIR }}/build/app/outputs/flutter-apk/app-release.apk
