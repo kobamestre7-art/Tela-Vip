@@ -20,11 +20,12 @@ jobs:
           PROJECT_DIR=$(dirname $(find extracted -name "pubspec.yaml" | head -n 1))
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
           ls -la $PROJECT_DIR
-      - uses: subosito/flutter-action@v2
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.24.0'
           channel: 'stable'
-            - name: Build APK
+      - name: Build APK
         run: |
           cd $PROJECT_DIR
           cp lib/main.dart /tmp/main.dart
