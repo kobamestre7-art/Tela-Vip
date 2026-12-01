@@ -24,9 +24,15 @@ jobs:
         with:
           flutter-version: '3.24.0'
           channel: 'stable'
-      - name: Build APK
+            - name: Build APK
         run: |
           cd $PROJECT_DIR
+          cp lib/main.dart /tmp/main.dart
+          cp pubspec.yaml /tmp/pubspec.yaml
+          rm -rf android ios
+          flutter create --project-name tela_vip --org com.telavip.app .
+          cp /tmp/main.dart lib/main.dart
+          cp /tmp/pubspec.yaml pubspec.yaml
           flutter pub get
           flutter build apk --release
       - name: Enviar APK
